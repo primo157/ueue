@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upcoming Exhibitions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --text: #e8e4de;
+    --text-dim: #7a756e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Geist Mono', monospace;
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ambient {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.25;
+    pointer-events: none;
+    transition: background 3s ease;
+    z-index: 0;
+  }
+
+  .corner {
+    position: fixed;
+    z-index: 10;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .corner--tl { top: 32px; left: 36px; }
+  .corner--bl { bottom: 32px; left: 36px; }
+
+  .corner--bl a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.4s ease;
+  }
+  .corner--bl a:hover { color: var(--text); }
+
+  .clock-wrap {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: fadeIn 1.6s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .clock-ring {
+    position: relative;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clock-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 228, 222, 0.1);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .sky-disc {
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .sky-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+
+  .sky-center-glow {
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    z-index: 2;
+    pointer-events: none;
+    transition: background 3s ease;
+  }
+
+  .hour-markers {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    z-index: 4;
+  }
+
+  .hour-marker {
+    position: absolute;
+    width: 1px;
+    height: 10px;
+    background: rgba(232, 228, 222, 0.15);
+    top: 8px;
+    left: 50%;
+    transform-origin: 0.5px 182px;
+  }
+
+  .hour-marker.major {
+    height: 16px;
+    background: rgba(232, 228, 222, 0.3);
+    width: 1.5px;
+  }
+
+  .time-display {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+  }
+
+  .time-display .time {
+    font-family: 'Instrument Serif', serif;
+    font-size: 64px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    line-height: 1;
+  }
+
+  .time-display .seconds {
+    font-family: 'Geist Mono', monospace;
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(232, 228, 222, 0.7);
+    margin-top: 6px;
+    letter-spacing: 0.15em;
+    text-shadow: 0 1px 10px rgba(0,0,0,0.4);
+  }
+
+  .time-display .period-label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    font-weight: 300;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 12px;
+    opacity: 0.7;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+  }
+
+  .site-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 15px;
+    font-style: italic;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: lowercase;
+    opacity: 0;
+    animation: fadeIn 2s ease 0.6s forwards;
+  }
+
+  @media (max-width: 480px) {
+    .clock-ring { width: 300px; height: 300px; }
+    .hour-marker { transform-origin: 0.5px 142px; }
+    .time-display .time { font-size: 48px; }
+    .corner { font-size: 10px; }
+    .corner--tl { top: 20px; left: 20px; }
+    .corner--bl { bottom: 20px; left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient" id="ambient"></div>
+
+<div class="corner corner--tl">
+  40.7128° N, 74.0060° W<br>
+  New York City
+</div>
+
+<div class="corner corner--bl">
+  <a href="mailto:inquire@upcomingexhibitions.com">inquire@upcomingexhibitions.com</a>
+</div>
+
+<div class="clock-wrap">
+  <div class="clock-ring">
+    <div class="sky-disc" id="skyDisc">
+      <canvas class="sky-canvas" id="skyCanvas"></canvas>
+    </div>
+    <div class="sky-center-glow" id="skyCenterGlow"></div>
+    <div class="hour-markers" id="hourMarkers"></div>
+    <div class="time-display">
+      <div class="time" id="timeText">00:00</div>
+      <div class="seconds" id="secondsText">00</div>
+      <div class="period-label" id="periodLabel">—</div>
+    </div>
+  </div>
+  <div class="site-title">upcoming exhibitions</div>
+</div>
+
+<script>
+  // ── NYC Coordinates ──
+  const LAT = 40.7128;
+  const LNG = -74.0060;
+
+  // ── Hour markers ──
+  const markersEl = document.getElementById('hourMarkers');
+  for (let i = 0; i < 24; i++) {
+    const marker = document.createElement('div');
+    marker.className = 'hour-marker' + (i % 6 === 0 ? ' major' : '');
+    marker.style.transform = `rotate(${i * 15}deg)`;
+    markersEl.appendChild(marker);
+  }
+
+  // ── Sky phase colors ──
+  // Each phase of the day gets a specific color
+  const phaseColors = {
+    midnight:       { r: 10,  g: 12,  b: 40  },
+    astroTwilight:  { r: 25,  g: 20,  b: 55  },
+    nautTwilight:   { r: 50,  g: 35,  b: 75  },
+    civilTwilight:  { r: 100, g: 60,  b: 90  },
+    dawn:           { r: 180, g: 100, b: 70  },
+    sunrise:        { r: 235, g: 160, b: 60  },
+    goldenHour:     { r: 245, g: 200, b: 100 },
+    morning:        { r: 170, g: 205, b: 225 },
+    midday:         { r: 155, g: 210, b: 240 },
+    afternoon:      { r: 160, g: 205, b: 230 },
+    preGolden:      { r: 200, g: 190, b: 175 },
+    goldenHourEve:  { r: 235, g: 165, b: 80  },
+    sunset:         { r: 215, g: 100, b: 65  },
+    dusk:           { r: 170, g: 65,  b: 95  },
+    civilTwilightE: { r: 110, g: 50,  b: 110 },
+    nautTwilightE:  { r: 55,  g: 35,  b: 80  },
+    astroTwilightE: { r: 28,  g: 22,  b: 58  },
+    night:          { r: 12,  g: 14,  b: 42  },
+  };
+
+  // ── Default sun times (will be overwritten by API) ──
+  // These are reasonable NYC winter defaults as fallback
+  let sunTimes = {
+    firstLight:     5.5,   // astronomical twilight begin
+    nauticalDawn:   6.0,
+    dawn:           6.5,   // civil twilight begin
+    sunrise:        7.0,
+    goldenHourEnd:  8.0,
+    solarNoon:      12.2,
+    goldenHourEve:  16.5,
+    sunset:         17.5,
+    dusk:           18.0,  // civil twilight end
+    nauticalDusk:   18.5,
+    lastLight:      19.0,  // astronomical twilight end
+  };
+
+  // ── Parse "HH:MM:SS AM/PM" to decimal hours ──
+  function parseTime12(str) {
+    if (!str) return null;
+    // Handle formats like "6:48:32 AM" or "5:32:10 PM"
+    const match = str.match(/(\d+):(\d+):(\d+)\s*(AM|PM)/i);
+    if (!match) {
+      // Try without seconds "6:48 AM"
+      const match2 = str.match(/(\d+):(\d+)\s*(AM|PM)/i);
+      if (!match2) return null;
+      let h = parseInt(match2[1]);
+      const m = parseInt(match2[2]);
+      const ampm = match2[3].toUpperCase();
+      if (ampm === 'PM' && h !== 12) h += 12;
+      if (ampm === 'AM' && h === 12) h = 0;
+      return h + m / 60;
+    }
+    let h = parseInt(match[1]);
+    const m = parseInt(match[2]);
+    const s = parseInt(match[3]);
+    const ampm = match[4].toUpperCase();
+    if (ampm === 'PM' && h !== 12) h += 12;
+    if (ampm === 'AM' && h === 12) h = 0;
+    return h + m / 60 + s / 3600;
+  }
+
+  // ── Fetch real sun data from API ──
+  async function fetchSunData() {
+    try {
+      const url = `https://api.sunrisesunset.io/json?lat=${LAT}&lng=${LNG}&timezone=America/New_York&date=today`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+
+      if (data.status === 'OK' && data.results) {
+        const r = data.results;
+
+        const firstLight = parseTime12(r.first_light);
+        const dawn = parseTime12(r.dawn);
+        const sunrise = parseTime12(r.sunrise);
+        const goldenHour = parseTime12(r.golden_hour);
+        const solarNoon = parseTime12(r.solar_noon);
+        const sunset = parseTime12(r.sunset);
+        const dusk = parseTime12(r.dusk);
+        const lastLight = parseTime12(r.last_light);
+
+        // Estimate nautical twilights as midpoints
+        const nauticalDawn = firstLight !== null && dawn !== null
+          ? (firstLight + dawn) / 2 : sunTimes.nauticalDawn;
+        const nauticalDusk = dusk !== null && lastLight !== null
+          ? (dusk + lastLight) / 2 : sunTimes.nauticalDusk;
+
+        // Golden hour end (morning) — estimate ~1hr after sunrise
+        const goldenHourEnd = sunrise !== null ? sunrise + 1 : sunTimes.goldenHourEnd;
+
+        if (firstLight !== null) sunTimes.firstLight = firstLight;
+        if (nauticalDawn !== null) sunTimes.nauticalDawn = nauticalDawn;
+        if (dawn !== null) sunTimes.dawn = dawn;
+        if (sunrise !== null) sunTimes.sunrise = sunrise;
+        sunTimes.goldenHourEnd = goldenHourEnd;
+        if (solarNoon !== null) sunTimes.solarNoon = solarNoon;
+        if (goldenHour !== null) sunTimes.goldenHourEve = goldenHour;
+        if (sunset !== null) sunTimes.sunset = sunset;
+        if (dusk !== null) sunTimes.dusk = dusk;
+        sunTimes.nauticalDusk = nauticalDusk;
+        if (lastLight !== null) sunTimes.lastLight = lastLight;
+
+        console.log('Sun data loaded:', sunTimes);
+        drawSkyDisc();
+      }
+    } catch (e) {
+      console.warn('Could not fetch sun data, using defaults:', e);
+    }
+  }
+
+  // ── Build color stops from real sun times ──
+  // Maps each phase boundary to its hour, then interpolates around the 24h clock
+  function buildColorStops() {
+    const t = sunTimes;
+
+    // Build ordered list of [hour, color] stops
+    // This creates accurate mapping: the colors appear at the REAL times
+    const stops = [
+      { h: 0,                                         c: phaseColors.midnight },
+      { h: t.firstLight - 0.5,                        c: phaseColors.midnight },
+      { h: t.firstLight,                               c: phaseColors.astroTwilight },
+      { h: t.nauticalDawn,                             c: phaseColors.nautTwilight },
+      { h: t.dawn,                                     c: phaseColors.civilTwilight },
+      { h: (t.dawn + t.sunrise) / 2,                  c: phaseColors.dawn },
+      { h: t.sunrise,                                  c: phaseColors.sunrise },
+      { h: (t.sunrise + t.goldenHourEnd) / 2,         c: phaseColors.goldenHour },
+      { h: t.goldenHourEnd,                            c: phaseColors.morning },
+      { h: (t.goldenHourEnd + t.solarNoon) / 2,       c: phaseColors.morning },
+      { h: t.solarNoon,                                c: phaseColors.midday },
+      { h: (t.solarNoon + t.goldenHourEve) / 2,       c: phaseColors.afternoon },
+      { h: t.goldenHourEve - 0.5,                     c: phaseColors.preGolden },
+      { h: t.goldenHourEve,                            c: phaseColors.goldenHourEve },
+      { h: (t.goldenHourEve + t.sunset) / 2,          c: phaseColors.goldenHourEve },
+      { h: t.sunset,                                   c: phaseColors.sunset },
+      { h: (t.sunset + t.dusk) / 2,                   c: phaseColors.dusk },
+      { h: t.dusk,                                     c: phaseColors.civilTwilightE },
+      { h: t.nauticalDusk,                             c: phaseColors.nautTwilightE },
+      { h: t.lastLight,                                c: phaseColors.astroTwilightE },
+      { h: t.lastLight + 0.5,                         c: phaseColors.night },
+      { h: 24,                                         c: phaseColors.midnight },
+    ];
+
+    return stops;
+  }
+
+  function getColorAtHour(hour, stops) {
+    let lower = stops[0], upper = stops[stops.length - 1];
+    for (let i = 0; i < stops.length - 1; i++) {
+      if (hour >= stops[i].h && hour <= stops[i + 1].h) {
+        lower = stops[i];
+        upper = stops[i + 1];
+        break;
+      }
+    }
+    const range = upper.h - lower.h || 1;
+    const p = (hour - lower.h) / range;
+    // Smooth easing for more natural transitions
+    const ep = p * p * (3 - 2 * p); // smoothstep
+    return {
+      r: Math.round(lower.c.r + (upper.c.r - lower.c.r) * ep),
+      g: Math.round(lower.c.g + (upper.c.g - lower.c.g) * ep),
+      b: Math.round(lower.c.b + (upper.c.b - lower.c.b) * ep),
+    };
+  }
+
+  // ── Draw the gradient disc ──
+  const canvas = document.getElementById('skyCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function drawSkyDisc() {
+    const size = canvas.parentElement.offsetWidth;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = size + 'px';
+    canvas.style.height = size + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2;
+    const stops = buildColorStops();
+
+    // Draw conic gradient: top (0°) = 12:00 noon, right (90°) = 18:00, bottom (180°) = 0:00, left (270°) = 6:00
+    const steps = 720; // extra resolution for smoothness
+    for (let i = 0; i < steps; i++) {
+      const angleDeg = (i / steps) * 360;
+      const angleRad = (angleDeg - 90) * Math.PI / 180;
+      const nextAngleRad = ((i + 1) / steps * 360 - 90) * Math.PI / 180;
+
+      // Map angle to hour
+      let hour = ((angleDeg / 360) * 24 + 12) % 24;
+      const color = getColorAtHour(hour, stops);
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius + 1, angleRad, nextAngleRad + 0.005);
+      ctx.closePath();
+      ctx.fillStyle = `rgb(${color.r},${color.g},${color.b})`;
+      ctx.fill();
+    }
+
+    // Warm radial center glow
+    const centerGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    centerGrad.addColorStop(0, 'rgba(255, 190, 120, 0.2)');
+    centerGrad.addColorStop(0.2, 'rgba(240, 160, 100, 0.12)');
+    centerGrad.addColorStop(0.45, 'rgba(180, 140, 130, 0.05)');
+    centerGrad.addColorStop(0.7, 'rgba(0, 0, 0, 0)');
+    centerGrad.addColorStop(1, 'rgba(0, 0, 0, 0.06)');
+    ctx.fillStyle = centerGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soften banding with blur pass
+    ctx.filter = 'blur(10px)';
+    ctx.globalAlpha = 0.35;
+    for (let i = 0; i < steps; i += 6) {
+      const angleDeg = (i / steps) * 360;
+      const angleRad = (angleDeg - 90) * Math.PI / 180;
+      const nextAngleRad = ((i + 6) / steps * 360 - 90) * Math.PI / 180;
+      let hour = ((angleDeg / 360) * 24 + 12) % 24;
+      const color = getColorAtHour(hour, stops);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius + 1, angleRad, nextAngleRad + 0.01);
+      ctx.closePath();
+      ctx.fillStyle = `rgb(${color.r},${color.g},${color.b})`;
+      ctx.fill();
+    }
+    ctx.filter = 'none';
+    ctx.globalAlpha = 1;
+  }
+
+  // ── Determine current period label from real data ──
+  function getPeriodLabel(t) {
+    const s = sunTimes;
+    if (t >= s.goldenHourEve && t < s.sunset) return 'golden hour';
+    if (t >= s.sunrise && t < s.sunrise + 0.5) return 'sunrise';
+    if (t >= s.sunset && t < s.dusk) return 'sunset';
+    if (t >= s.dawn && t < s.sunrise) return 'dawn';
+    if (t >= s.dusk && t < s.lastLight) return 'twilight';
+    if (t >= s.firstLight && t < s.dawn) return 'twilight';
+    if (t >= s.sunrise + 0.5 && t < s.solarNoon - 0.5) return 'morning';
+    if (t >= s.solarNoon - 0.5 && t < s.solarNoon + 0.5) return 'midday';
+    if (t >= s.solarNoon + 0.5 && t < s.goldenHourEve) return 'afternoon';
+    return 'night';
+  }
+
+  function getCenterGlow(hour) {
+    const s = sunTimes;
+    if (hour >= s.sunrise - 0.5 && hour < s.goldenHourEnd) {
+      return 'radial-gradient(circle at center, rgba(245,180,60,0.22) 0%, rgba(220,120,50,0.1) 30%, transparent 60%)';
+    } else if (hour >= s.goldenHourEve && hour < s.dusk) {
+      return 'radial-gradient(circle at center, rgba(240,140,50,0.22) 0%, rgba(200,80,60,0.1) 30%, transparent 60%)';
+    } else if (hour >= s.goldenHourEnd && hour < s.goldenHourEve) {
+      return 'radial-gradient(circle at center, rgba(180,220,255,0.1) 0%, rgba(140,190,230,0.05) 30%, transparent 60%)';
+    } else {
+      return 'radial-gradient(circle at center, rgba(60,40,100,0.12) 0%, rgba(20,15,50,0.06) 30%, transparent 60%)';
+    }
+  }
+
+  function getAmbientColor(hour) {
+    const s = sunTimes;
+    if (hour >= s.sunrise - 0.5 && hour < s.goldenHourEnd)
+      return 'radial-gradient(circle, rgba(240,168,48,0.4), rgba(212,100,64,0.2), transparent)';
+    if (hour >= s.goldenHourEnd && hour < s.goldenHourEve)
+      return 'radial-gradient(circle, rgba(100,180,240,0.15), rgba(70,140,200,0.08), transparent)';
+    if (hour >= s.goldenHourEve && hour < s.dusk)
+      return 'radial-gradient(circle, rgba(240,140,48,0.35), rgba(200,70,60,0.15), transparent)';
+    if (hour >= s.dusk && hour < s.lastLight)
+      return 'radial-gradient(circle, rgba(100,40,80,0.3), rgba(60,30,70,0.15), transparent)';
+    return 'radial-gradient(circle, rgba(15,16,50,0.3), rgba(10,12,35,0.1), transparent)';
+  }
+
+  // ── DOM refs ──
+  const skyCenterGlow = document.getElementById('skyCenterGlow');
+  const timeText = document.getElementById('timeText');
+  const secondsText = document.getElementById('secondsText');
+  const periodLabel = document.getElementById('periodLabel');
+  const ambient = document.getElementById('ambient');
+
+  // ── Initial draw with defaults, then redraw when API responds ──
+  drawSkyDisc();
+  window.addEventListener('resize', drawSkyDisc);
+  fetchSunData();
+
+  // Refresh sun data once a day at midnight ET
+  setInterval(() => {
+    const now = new Date();
+    const eastern = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    if (eastern.getHours() === 0 && eastern.getMinutes() === 0) {
+      fetchSunData();
+    }
+  }, 60000);
+
+  function update() {
+    const now = new Date();
+    const eastern = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    const h = eastern.getHours();
+    const m = eastern.getMinutes();
+    const s = eastern.getSeconds();
+    const t = h + m / 60 + s / 3600;
+
+    const h12 = h % 12 || 12;
+    const ampm = h < 12 ? 'AM' : 'PM';
+    timeText.textContent = `${h12}:${String(m).padStart(2, '0')}`;
+    secondsText.textContent = `${String(s).padStart(2, '0')} ${ampm}`;
+
+    periodLabel.textContent = getPeriodLabel(t);
+    skyCenterGlow.style.background = getCenterGlow(t);
+    ambient.style.background = getAmbientColor(t);
+  }
+
+  update();
+  setInterval(update, 1000);
+</script>
+
+</body>
+</html>
